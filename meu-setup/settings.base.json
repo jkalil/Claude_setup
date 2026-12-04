@@ -1,0 +1,9 @@
+{
+  "permissions": { "defaultMode": "auto" },
+  "enableWorkflows": true,
+  "autoUpdatesChannel": "latest",
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "skipAutoPermissionPrompt": true,
+  "autoCompactWindow": 1000000
+}
