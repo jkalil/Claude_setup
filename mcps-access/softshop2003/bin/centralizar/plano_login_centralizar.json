@@ -1,0 +1,1 @@
+[{"objeto": "entradaatendente", "tipo": "tela", "trocar": [["DoCmd.OpenForm \"EntradaGestorPrecoAgendamento\", WindowMode:=acHidden", "DoCmd.OpenForm \"EntradaGestorPrecoAgendamento\", WindowMode:=acHidden: DoCmd.OpenForm \"Gmsti_Centralizador\", WindowMode:=acHidden  'GMSti: centraliza telas no monitor"]]}]

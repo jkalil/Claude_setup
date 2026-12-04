@@ -10,5 +10,6 @@ Curso: como configurar e usar o Claude (Code, desktop, skills, MCP, memória).
 
 - `modulos/` — aulas, uma pasta por módulo
 - `instalador/` — `instalar.cmd` (programas, plugins, GSD e MCPs) e skills próprias em `skills/`
+- `mcps-access/` — os 5 MCPs do Access para a máquina de trabalho (não entra no instalador do aluno)
 - `kit-projeto/` — kit de boas práticas que o `novo-projeto.bat` copia para cada projeto
 - `exemplos/` — arquivos de configuração usados nas aulas

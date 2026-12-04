@@ -1,0 +1,73 @@
+Option Compare Database
+Option Explicit
+' GMSti: centraliza no MONITOR as telas pop-up do SOFTSHOP ao abrir.
+' O AutoCenter do Access centraliza dentro da janela do Access (que no SOFTSHOP não ocupa o monitor), por isso as telas
+' abriam deslocadas. A tela oculta Gmsti_Centralizador chama Gmsti_CentralizarNovasTelas a cada 250 ms (aberta no login).
+' Só mexe em tela pop-up com AutoCenter=Sim, visível e não maximizada (listas de autocompletar e calendários ficam onde estão).
+
+Private Type RECT
+    Left As Long
+    Top As Long
+    Right As Long
+    Bottom As Long
+End Type
+
+Private Type MONITORINFO
+    cbSize As Long
+    rcMonitor As RECT
+    rcWork As RECT
+    dwFlags As Long
+End Type
+
+Private Declare Function MonitorFromWindow Lib "user32" (ByVal hwnd As Long, ByVal dwFlags As Long) As Long
+Private Declare Function GetMonitorInfo Lib "user32" Alias "GetMonitorInfoA" (ByVal hMonitor As Long, lpmi As MONITORINFO) As Long
+Private Declare Function GetWindowRect Lib "user32" (ByVal hwnd As Long, lpRect As RECT) As Long
+Private Declare Function SetWindowPos Lib "user32" (ByVal hwnd As Long, ByVal hWndInsertAfter As Long, ByVal X As Long, _
+    ByVal Y As Long, ByVal cx As Long, ByVal cy As Long, ByVal wFlags As Long) As Long
+Private Declare Function IsZoomed Lib "user32" (ByVal hwnd As Long) As Long
+Private Declare Function IsIconic Lib "user32" (ByVal hwnd As Long) As Long
+
+Private Const MONITOR_DEFAULTTONEAREST As Long = 2
+Private Const SWP_NOSIZE As Long = &H1
+Private Const SWP_NOZORDER As Long = &H4
+Private Const SWP_NOACTIVATE As Long = &H10
+
+Private mCentradas As Collection
+
+Public Sub Gmsti_CentralizarNoMonitor(ByVal hwnd As Long)
+    ' Centro da área útil (sem a barra de tarefas) do monitor onde a janela está; maior que a área: encosta no canto.
+    Dim r As RECT, mi As MONITORINFO, w As Long, h As Long, X As Long, Y As Long
+    If hwnd = 0 Then Exit Sub
+    If IsZoomed(hwnd) <> 0 Or IsIconic(hwnd) <> 0 Then Exit Sub
+    GetWindowRect hwnd, r
+    mi.cbSize = Len(mi)
+    If GetMonitorInfo(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), mi) = 0 Then Exit Sub
+    w = r.Right - r.Left
+    h = r.Bottom - r.Top
+    X = mi.rcWork.Left + ((mi.rcWork.Right - mi.rcWork.Left) - w) \ 2
+    Y = mi.rcWork.Top + ((mi.rcWork.Bottom - mi.rcWork.Top) - h) \ 2
+    If X < mi.rcWork.Left Then X = mi.rcWork.Left
+    If Y < mi.rcWork.Top Then Y = mi.rcWork.Top
+    SetWindowPos hwnd, 0, X, Y, 0, 0, SWP_NOSIZE Or SWP_NOZORDER Or SWP_NOACTIVATE
+End Sub
+
+Public Sub Gmsti_CentralizarNovasTelas()
+    ' Centraliza uma única vez cada tela pop-up recém-aberta (depois o usuário pode mover à vontade).
+    On Error Resume Next
+    Dim i As Integer, f As Form, chave As String, j As Variant
+    If mCentradas Is Nothing Then Set mCentradas = New Collection
+    For i = 0 To Forms.Count - 1
+        Set f = Forms(i)
+        If f.PopUp And f.Visible And f.AutoCenter Then
+            chave = "h" & f.hwnd & "_" & f.Name
+            Err.Clear
+            j = mCentradas(chave)
+            If Err.Number <> 0 Then
+                Err.Clear
+                mCentradas.Add f.Name, chave
+                Gmsti_CentralizarNoMonitor f.hwnd
+            End If
+        End If
+    Next
+    If mCentradas.Count > 2000 Then Set mCentradas = New Collection
+End Sub
