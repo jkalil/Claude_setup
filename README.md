@@ -2,7 +2,13 @@
 
 Curso: como configurar e usar o Claude (Code, desktop, skills, MCP, memória).
 
+## Módulos
+
+1. [Do zero ao deploy](modulos/01-do-zero-ao-deploy/README.md)
+
 ## Estrutura
 
 - `modulos/` — aulas, uma pasta por módulo
+- `instalador/` — `instalar.cmd` (programas, plugins, GSD e MCPs) e skills próprias em `skills/`
+- `kit-projeto/` — kit de boas práticas que o `novo-projeto.bat` copia para cada projeto
 - `exemplos/` — arquivos de configuração usados nas aulas

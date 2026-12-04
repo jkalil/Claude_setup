@@ -1,0 +1,14 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Rascunho e coisas geradas
+tmp/
+node_modules/
+dist/
+.claude/settings.local.json
+
+# Lixo do sistema
+Thumbs.db
+.DS_Store
